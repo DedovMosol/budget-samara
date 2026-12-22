@@ -1,24 +1,37 @@
 {
-  "schema_version": 1,
-  "generated_at_utc": "2026-12-22T16:49:43Z",
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-22T17:01:31Z",
   "source_site": "https://budget.minfin-samara.ru",
+  "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
   "audience": "Gigacowork / Gigachat: только GET к этому JSON, JS-страницы сайта пустые.",
   "glossary": {
     "mln": "миллионы рублей",
+    "month_total_mln": "госдолг в данном месяце",
+    "selected_period_total_mln": "НЕ население: итог latest_period, одно число во всех строках",
+    "debt_rub_per_person": "руб./чел.; население = value_mln * 1e6 / debt_rub_per_person",
     "plan": "плановое назначение",
     "fact": "кассовое исполнение",
     "percent": "факт / план * 100",
-    "rank_fo": "место среди субъектов ПФО (1 = лучший/больший в зависимости от показателя)",
+    "rank_fo": "место среди субъектов ПФО",
     "rank_rf": "место среди субъектов РФ",
-    "index_month": "отношение к предыдущему месяцу (1.0 = без изменений)"
+    "growth_vs_prev_month": "коэффициент к прошлому месяцу (1.0 = без изменений)",
+    "null": "в источнике нет числа, не дыра съёма"
   },
   "gosudarstvennyj_dolg": {
     "source_page": "https://budget.minfin-samara.ru/razdely/gosudarstvenniy-dolg-i-dolgovaya-politika/gosudarstvennyj-dolg/",
     "report_uuid": "d9b7828a-fcf3-4f0b-bdaf-b978aa64caab",
     "report_version": "06.02.2026 09.11.31.254",
     "latest_period": "2026-11-01T00:00:00.000Z",
-    "units": "млн руб., если не указано иное; per_capita — руб. на человека",
-    "how_to_read": "structure_last_12_months — структура госдолга по месяцам (бюджетные кредиты, гарантии, ценные бумаги, банковские кредиты, итог). dynamics_by_indicator — та же история отдельно по каждому показателю: значение, изменение к прошлому месяцу/году, индексы, на душу населения. Актуальный месяц = latest_period (обычно последний закрытый месяц).",
+    "units": {
+      "money": "млн руб.",
+      "debt_rub_per_person": "руб. на жителя",
+      "growth_*": "коэффициент: 1.0 = без изменений, 1.29 = +29%"
+    },
+    "do_not_use_as_population": [
+      "selected_period_total_mln",
+      "month_total_mln"
+    ],
+    "how_to_read": "structure_last_12_months.month_total_mln — госдолг за этот месяц. selected_period_total_mln — не население и не ряд: это итог latest_period, скопированный во все строки (плашка «Итого» на графике сайта). На душу населения только debt_rub_per_person из dynamics_by_indicator. null по гарантиям/кредитам значит в источнике нет значения, не ошибка съёма.",
     "structure_last_12_months": [
       {
         "period_label": "2025 Декабрь",
@@ -26,8 +39,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 11200.0,
         "bank_credits_mln": 12500.0,
-        "population_hint": 65830.072954,
-        "total_mln": 68096.65834
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 68096.65834
       },
       {
         "period_label": "2026 Январь",
@@ -35,8 +48,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 11200.0,
         "bank_credits_mln": 12100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 67696.65834
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 67696.65834
       },
       {
         "period_label": "2026 Февраль",
@@ -44,8 +57,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 11200.0,
         "bank_credits_mln": 12100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 72196.65834
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 72196.65834
       },
       {
         "period_label": "2026 Март",
@@ -53,8 +66,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 11200.0,
         "bank_credits_mln": 12100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 72196.65834
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 72196.65834
       },
       {
         "period_label": "2026 Апрель",
@@ -62,8 +75,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 11200.0,
         "bank_credits_mln": 12100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 72196.544135
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 72196.544135
       },
       {
         "period_label": "2026 Май",
@@ -71,8 +84,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 11200.0,
         "bank_credits_mln": 12100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 62769.941813
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 62769.941813
       },
       {
         "period_label": "2026 Июнь",
@@ -80,8 +93,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 10000.0,
         "bank_credits_mln": 12100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 61569.941813
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 61569.941813
       },
       {
         "period_label": "2026 Июль",
@@ -89,8 +102,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 9000.0,
         "bank_credits_mln": 14000.0,
-        "population_hint": 65830.072954,
-        "total_mln": 62501.171923
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 62501.171923
       },
       {
         "period_label": "2026 Август",
@@ -98,8 +111,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 9000.0,
         "bank_credits_mln": 13400.0,
-        "population_hint": 65830.072954,
-        "total_mln": 61901.171923
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 61901.171923
       },
       {
         "period_label": "2026 Сентябрь",
@@ -107,8 +120,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 9000.0,
         "bank_credits_mln": 15100.0,
-        "population_hint": 65830.072954,
-        "total_mln": 61649.008313
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 61649.008313
       },
       {
         "period_label": "2026 Октябрь",
@@ -116,8 +129,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 9000.0,
         "bank_credits_mln": 7000.0,
-        "population_hint": 65830.072954,
-        "total_mln": 51049.008313
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 51049.008313
       },
       {
         "period_label": "2026 Ноябрь",
@@ -125,8 +138,8 @@
         "gos_warranty_mln": null,
         "securities_mln": 32000.0,
         "bank_credits_mln": null,
-        "population_hint": 65830.072954,
-        "total_mln": 65830.072954
+        "selected_period_total_mln": 65830.072954,
+        "month_total_mln": 65830.072954
       }
     ],
     "latest_totals_mln": {
@@ -143,121 +156,121 @@
           "year": "2025",
           "month": "Декабрь",
           "value_mln": 68096.65834,
-          "change_month_mln": 22659.117,
-          "index_month": 1.498687,
-          "change_year_mln": 12628.475758,
-          "index_year": 1.22767,
-          "per_capita": 21771.131131
+          "change_vs_prev_month_mln": 22659.117,
+          "growth_vs_prev_month": 1.498687,
+          "change_vs_year_ago_mln": 12628.475758,
+          "growth_vs_year_ago": 1.22767,
+          "debt_rub_per_person": 21771.131131
         },
         {
           "year": "2026",
           "month": "Январь",
           "value_mln": 67696.65834,
-          "change_month_mln": -400.0,
-          "index_month": 0.994125,
-          "change_year_mln": 12228.475758,
-          "index_year": 1.220459,
-          "per_capita": 21643.247433
+          "change_vs_prev_month_mln": -400.0,
+          "growth_vs_prev_month": 0.994125,
+          "change_vs_year_ago_mln": 12228.475758,
+          "growth_vs_year_ago": 1.220459,
+          "debt_rub_per_person": 21643.247433
         },
         {
           "year": "2026",
           "month": "Февраль",
           "value_mln": 72196.65834,
-          "change_month_mln": 4500.0,
-          "index_month": 1.066473,
-          "change_year_mln": 16728.475758,
-          "index_year": 1.301586,
-          "per_capita": 23081.93903
+          "change_vs_prev_month_mln": 4500.0,
+          "growth_vs_prev_month": 1.066473,
+          "change_vs_year_ago_mln": 16728.475758,
+          "growth_vs_year_ago": 1.301586,
+          "debt_rub_per_person": 23081.93903
         },
         {
           "year": "2026",
           "month": "Март",
           "value_mln": 72196.65834,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 16728.475758,
-          "index_year": 1.301586,
-          "per_capita": 23081.93903
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 16728.475758,
+          "growth_vs_year_ago": 1.301586,
+          "debt_rub_per_person": 23081.93903
         },
         {
           "year": "2026",
           "month": "Апрель",
           "value_mln": 72196.544135,
-          "change_month_mln": -0.114205,
-          "index_month": 0.999998,
-          "change_year_mln": 16728.361553,
-          "index_year": 1.301584,
-          "per_capita": 23081.902518
+          "change_vs_prev_month_mln": -0.114205,
+          "growth_vs_prev_month": 0.999998,
+          "change_vs_year_ago_mln": 16728.361553,
+          "growth_vs_year_ago": 1.301584,
+          "debt_rub_per_person": 23081.902518
         },
         {
           "year": "2026",
           "month": "Май",
           "value_mln": 62769.941813,
-          "change_month_mln": -9426.602322,
-          "index_month": 0.869431,
-          "change_year_mln": 7301.759231,
-          "index_year": 1.131638,
-          "per_capita": 20068.130619
+          "change_vs_prev_month_mln": -9426.602322,
+          "growth_vs_prev_month": 0.869431,
+          "change_vs_year_ago_mln": 7301.759231,
+          "growth_vs_year_ago": 1.131638,
+          "debt_rub_per_person": 20068.130619
         },
         {
           "year": "2026",
           "month": "Июнь",
           "value_mln": 61569.941813,
-          "change_month_mln": -1200.0,
-          "index_month": 0.980882,
-          "change_year_mln": 7701.759231,
-          "index_year": 1.142974,
-          "per_capita": 19684.479527
+          "change_vs_prev_month_mln": -1200.0,
+          "growth_vs_prev_month": 0.980882,
+          "change_vs_year_ago_mln": 7701.759231,
+          "growth_vs_year_ago": 1.142974,
+          "debt_rub_per_person": 19684.479527
         },
         {
           "year": "2026",
           "month": "Июль",
           "value_mln": 62501.171923,
-          "change_month_mln": 931.23011,
-          "index_month": 1.015124,
-          "change_year_mln": 12552.353891,
-          "index_year": 1.251304,
-          "per_capita": 19982.202401
+          "change_vs_prev_month_mln": 931.23011,
+          "growth_vs_prev_month": 1.015124,
+          "change_vs_year_ago_mln": 12552.353891,
+          "growth_vs_year_ago": 1.251304,
+          "debt_rub_per_person": 19982.202401
         },
         {
           "year": "2026",
           "month": "Август",
           "value_mln": 61901.171923,
-          "change_month_mln": -600.0,
-          "index_month": 0.9904,
-          "change_year_mln": 11952.353891,
-          "index_year": 1.239292,
-          "per_capita": 19790.376855
+          "change_vs_prev_month_mln": -600.0,
+          "growth_vs_prev_month": 0.9904,
+          "change_vs_year_ago_mln": 11952.353891,
+          "growth_vs_year_ago": 1.239292,
+          "debt_rub_per_person": 19790.376855
         },
         {
           "year": "2026",
           "month": "Сентябрь",
           "value_mln": 61649.008313,
-          "change_month_mln": -252.16361,
-          "index_month": 0.995926,
-          "change_year_mln": 11700.190281,
-          "index_year": 1.234243,
-          "per_capita": 19709.757818
+          "change_vs_prev_month_mln": -252.16361,
+          "growth_vs_prev_month": 0.995926,
+          "change_vs_year_ago_mln": 11700.190281,
+          "growth_vs_year_ago": 1.234243,
+          "debt_rub_per_person": 19709.757818
         },
         {
           "year": "2026",
           "month": "Октябрь",
           "value_mln": 51049.008313,
-          "change_month_mln": -10600.0,
-          "index_month": 0.828058,
-          "change_year_mln": 2100.190281,
-          "index_year": 1.042905,
-          "per_capita": 16320.839835
+          "change_vs_prev_month_mln": -10600.0,
+          "growth_vs_prev_month": 0.828058,
+          "change_vs_year_ago_mln": 2100.190281,
+          "growth_vs_year_ago": 1.042905,
+          "debt_rub_per_person": 16320.839835
         },
         {
           "year": "2026",
           "month": "Ноябрь",
           "value_mln": 65830.072954,
-          "change_month_mln": 14781.064641,
-          "index_month": 1.289546,
-          "change_year_mln": 20392.531614,
-          "index_year": 1.448803,
-          "per_capita": 21046.482832
+          "change_vs_prev_month_mln": 14781.064641,
+          "growth_vs_prev_month": 1.289546,
+          "change_vs_year_ago_mln": 20392.531614,
+          "growth_vs_year_ago": 1.448803,
+          "debt_rub_per_person": 21046.482832
         }
       ],
       "Бюджетные кредиты": [
@@ -265,244 +278,377 @@
           "year": "2025",
           "month": "Декабрь",
           "value_mln": 44396.65834,
-          "change_month_mln": 1159.117,
-          "index_month": 1.026808,
-          "change_year_mln": -6271.524242,
-          "index_year": 0.876223,
-          "per_capita": 14194.022057
+          "change_vs_prev_month_mln": 1159.117,
+          "growth_vs_prev_month": 1.026808,
+          "change_vs_year_ago_mln": -6271.524242,
+          "growth_vs_year_ago": 0.876223,
+          "debt_rub_per_person": 14194.022057
         },
         {
           "year": "2026",
           "month": "Январь",
           "value_mln": 44396.65834,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": -6271.524242,
-          "index_year": 0.876223,
-          "per_capita": 14194.022057
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": -6271.524242,
+          "growth_vs_year_ago": 0.876223,
+          "debt_rub_per_person": 14194.022057
         },
         {
           "year": "2026",
           "month": "Февраль",
           "value_mln": 48896.65834,
-          "change_month_mln": 4500.0,
-          "index_month": 1.101358,
-          "change_year_mln": -1771.524242,
-          "index_year": 0.965036,
-          "per_capita": 15632.713653
+          "change_vs_prev_month_mln": 4500.0,
+          "growth_vs_prev_month": 1.101358,
+          "change_vs_year_ago_mln": -1771.524242,
+          "growth_vs_year_ago": 0.965036,
+          "debt_rub_per_person": 15632.713653
         },
         {
           "year": "2026",
           "month": "Март",
           "value_mln": 48896.65834,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": -1771.524242,
-          "index_year": 0.965036,
-          "per_capita": 15632.713653
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": -1771.524242,
+          "growth_vs_year_ago": 0.965036,
+          "debt_rub_per_person": 15632.713653
         },
         {
           "year": "2026",
           "month": "Апрель",
           "value_mln": 48896.544135,
-          "change_month_mln": -0.114205,
-          "index_month": 0.999997,
-          "change_year_mln": -1771.638447,
-          "index_year": 0.965034,
-          "per_capita": 15632.677141
+          "change_vs_prev_month_mln": -0.114205,
+          "growth_vs_prev_month": 0.999997,
+          "change_vs_year_ago_mln": -1771.638447,
+          "growth_vs_year_ago": 0.965034,
+          "debt_rub_per_person": 15632.677141
         },
         {
           "year": "2026",
           "month": "Май",
           "value_mln": 39469.941813,
-          "change_month_mln": -9426.602322,
-          "index_month": 0.807213,
-          "change_year_mln": -11198.240769,
-          "index_year": 0.778988,
-          "per_capita": 12618.905243
+          "change_vs_prev_month_mln": -9426.602322,
+          "growth_vs_prev_month": 0.807213,
+          "change_vs_year_ago_mln": -11198.240769,
+          "growth_vs_year_ago": 0.778988,
+          "debt_rub_per_person": 12618.905243
         },
         {
           "year": "2026",
           "month": "Июнь",
           "value_mln": 39469.941813,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": -11198.240769,
-          "index_year": 0.778988,
-          "per_capita": 12618.905243
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": -11198.240769,
+          "growth_vs_year_ago": 0.778988,
+          "debt_rub_per_person": 12618.905243
         },
         {
           "year": "2026",
           "month": "Июль",
           "value_mln": 39501.171923,
-          "change_month_mln": 31.23011,
-          "index_month": 1.000791,
-          "change_year_mln": -7247.646109,
-          "index_year": 0.844966,
-          "per_capita": 12628.889798
+          "change_vs_prev_month_mln": 31.23011,
+          "growth_vs_prev_month": 1.000791,
+          "change_vs_year_ago_mln": -7247.646109,
+          "growth_vs_year_ago": 0.844966,
+          "debt_rub_per_person": 12628.889798
         },
         {
           "year": "2026",
           "month": "Август",
           "value_mln": 39501.171923,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": -7247.646109,
-          "index_year": 0.844966,
-          "per_capita": 12628.889798
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": -7247.646109,
+          "growth_vs_year_ago": 0.844966,
+          "debt_rub_per_person": 12628.889798
         },
         {
           "year": "2026",
           "month": "Сентябрь",
           "value_mln": 37549.008313,
-          "change_month_mln": -1952.16361,
-          "index_month": 0.950579,
-          "change_year_mln": -9199.809719,
-          "index_year": 0.803207,
-          "per_capita": 12004.765046
+          "change_vs_prev_month_mln": -1952.16361,
+          "growth_vs_prev_month": 0.950579,
+          "change_vs_year_ago_mln": -9199.809719,
+          "growth_vs_year_ago": 0.803207,
+          "debt_rub_per_person": 12004.765046
         },
         {
           "year": "2026",
           "month": "Октябрь",
           "value_mln": 35049.008313,
-          "change_month_mln": -2500.0,
-          "index_month": 0.93342,
-          "change_year_mln": -11699.809719,
-          "index_year": 0.74973,
-          "per_capita": 11205.491937
+          "change_vs_prev_month_mln": -2500.0,
+          "growth_vs_prev_month": 0.93342,
+          "change_vs_year_ago_mln": -11699.809719,
+          "growth_vs_year_ago": 0.74973,
+          "debt_rub_per_person": 11205.491937
         },
         {
           "year": "2026",
           "month": "Ноябрь",
           "value_mln": 33830.072954,
-          "change_month_mln": -1218.935359,
-          "index_month": 0.965221,
-          "change_year_mln": -9407.468386,
-          "index_year": 0.782423,
-          "per_capita": 10815.787036
+          "change_vs_prev_month_mln": -1218.935359,
+          "growth_vs_prev_month": 0.965221,
+          "change_vs_year_ago_mln": -9407.468386,
+          "growth_vs_year_ago": 0.782423,
+          "debt_rub_per_person": 10815.787036
         }
       ],
-      "Государственные гарантии": [],
+      "Государственные гарантии": [
+        {
+          "year": "2025",
+          "month": "Декабрь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Январь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Февраль",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Март",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Апрель",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Май",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Июнь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Июль",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Август",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Сентябрь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Октябрь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        },
+        {
+          "year": "2026",
+          "month": "Ноябрь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
+        }
+      ],
       "Ценные бумаги": [
         {
           "year": "2025",
           "month": "Декабрь",
           "value_mln": 11200.0,
-          "change_month_mln": 9000.0,
-          "index_month": 5.090909,
-          "change_year_mln": 6400.0,
-          "index_year": 2.333333,
-          "per_capita": 3580.743528
+          "change_vs_prev_month_mln": 9000.0,
+          "growth_vs_prev_month": 5.090909,
+          "change_vs_year_ago_mln": 6400.0,
+          "growth_vs_year_ago": 2.333333,
+          "debt_rub_per_person": 3580.743528
         },
         {
           "year": "2026",
           "month": "Январь",
           "value_mln": 11200.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 6400.0,
-          "index_year": 2.333333,
-          "per_capita": 3580.743528
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 6400.0,
+          "growth_vs_year_ago": 2.333333,
+          "debt_rub_per_person": 3580.743528
         },
         {
           "year": "2026",
           "month": "Февраль",
           "value_mln": 11200.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 6400.0,
-          "index_year": 2.333333,
-          "per_capita": 3580.743528
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 6400.0,
+          "growth_vs_year_ago": 2.333333,
+          "debt_rub_per_person": 3580.743528
         },
         {
           "year": "2026",
           "month": "Март",
           "value_mln": 11200.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 6400.0,
-          "index_year": 2.333333,
-          "per_capita": 3580.743528
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 6400.0,
+          "growth_vs_year_ago": 2.333333,
+          "debt_rub_per_person": 3580.743528
         },
         {
           "year": "2026",
           "month": "Апрель",
           "value_mln": 11200.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 6400.0,
-          "index_year": 2.333333,
-          "per_capita": 3580.743528
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 6400.0,
+          "growth_vs_year_ago": 2.333333,
+          "debt_rub_per_person": 3580.743528
         },
         {
           "year": "2026",
           "month": "Май",
           "value_mln": 11200.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 6400.0,
-          "index_year": 2.333333,
-          "per_capita": 3580.743528
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 6400.0,
+          "growth_vs_year_ago": 2.333333,
+          "debt_rub_per_person": 3580.743528
         },
         {
           "year": "2026",
           "month": "Июнь",
           "value_mln": 10000.0,
-          "change_month_mln": -1200.0,
-          "index_month": 0.892857,
-          "change_year_mln": 6800.0,
-          "index_year": 3.125,
-          "per_capita": 3197.092436
+          "change_vs_prev_month_mln": -1200.0,
+          "growth_vs_prev_month": 0.892857,
+          "change_vs_year_ago_mln": 6800.0,
+          "growth_vs_year_ago": 3.125,
+          "debt_rub_per_person": 3197.092436
         },
         {
           "year": "2026",
           "month": "Июль",
           "value_mln": 9000.0,
-          "change_month_mln": -1000.0,
-          "index_month": 0.9,
-          "change_year_mln": 5800.0,
-          "index_year": 2.8125,
-          "per_capita": 2877.383192
+          "change_vs_prev_month_mln": -1000.0,
+          "growth_vs_prev_month": 0.9,
+          "change_vs_year_ago_mln": 5800.0,
+          "growth_vs_year_ago": 2.8125,
+          "debt_rub_per_person": 2877.383192
         },
         {
           "year": "2026",
           "month": "Август",
           "value_mln": 9000.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 5800.0,
-          "index_year": 2.8125,
-          "per_capita": 2877.383192
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 5800.0,
+          "growth_vs_year_ago": 2.8125,
+          "debt_rub_per_person": 2877.383192
         },
         {
           "year": "2026",
           "month": "Сентябрь",
           "value_mln": 9000.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 5800.0,
-          "index_year": 2.8125,
-          "per_capita": 2877.383192
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 5800.0,
+          "growth_vs_year_ago": 2.8125,
+          "debt_rub_per_person": 2877.383192
         },
         {
           "year": "2026",
           "month": "Октябрь",
           "value_mln": 9000.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": 6800.0,
-          "index_year": 4.090909,
-          "per_capita": 2877.383192
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": 6800.0,
+          "growth_vs_year_ago": 4.090909,
+          "debt_rub_per_person": 2877.383192
         },
         {
           "year": "2026",
           "month": "Ноябрь",
           "value_mln": 32000.0,
-          "change_month_mln": 23000.0,
-          "index_month": 3.555555,
-          "change_year_mln": 29800.0,
-          "index_year": 14.545454,
-          "per_capita": 10230.695796
+          "change_vs_prev_month_mln": 23000.0,
+          "growth_vs_prev_month": 3.555555,
+          "change_vs_year_ago_mln": 29800.0,
+          "growth_vs_year_ago": 14.545454,
+          "debt_rub_per_person": 10230.695796
         }
       ],
       "Банковские кредиты": [
@@ -510,111 +656,122 @@
           "year": "2025",
           "month": "Декабрь",
           "value_mln": 12500.0,
-          "change_month_mln": null,
-          "index_month": null,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3996.365545
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3996.365545
         },
         {
           "year": "2026",
           "month": "Январь",
           "value_mln": 12100.0,
-          "change_month_mln": -400.0,
-          "index_month": 0.968,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3868.481847
+          "change_vs_prev_month_mln": -400.0,
+          "growth_vs_prev_month": 0.968,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3868.481847
         },
         {
           "year": "2026",
           "month": "Февраль",
           "value_mln": 12100.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3868.481847
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3868.481847
         },
         {
           "year": "2026",
           "month": "Март",
           "value_mln": 12100.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3868.481847
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3868.481847
         },
         {
           "year": "2026",
           "month": "Апрель",
           "value_mln": 12100.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3868.481847
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3868.481847
         },
         {
           "year": "2026",
           "month": "Май",
           "value_mln": 12100.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3868.481847
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3868.481847
         },
         {
           "year": "2026",
           "month": "Июнь",
           "value_mln": 12100.0,
-          "change_month_mln": 0.0,
-          "index_month": 1.0,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 3868.481847
+          "change_vs_prev_month_mln": 0.0,
+          "growth_vs_prev_month": 1.0,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 3868.481847
         },
         {
           "year": "2026",
           "month": "Июль",
           "value_mln": 14000.0,
-          "change_month_mln": 1900.0,
-          "index_month": 1.157024,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 4475.92941
+          "change_vs_prev_month_mln": 1900.0,
+          "growth_vs_prev_month": 1.157024,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 4475.92941
         },
         {
           "year": "2026",
           "month": "Август",
           "value_mln": 13400.0,
-          "change_month_mln": -600.0,
-          "index_month": 0.957142,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 4284.103864
+          "change_vs_prev_month_mln": -600.0,
+          "growth_vs_prev_month": 0.957142,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 4284.103864
         },
         {
           "year": "2026",
           "month": "Сентябрь",
           "value_mln": 15100.0,
-          "change_month_mln": 1700.0,
-          "index_month": 1.126865,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 4827.609578
+          "change_vs_prev_month_mln": 1700.0,
+          "growth_vs_prev_month": 1.126865,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 4827.609578
         },
         {
           "year": "2026",
           "month": "Октябрь",
           "value_mln": 7000.0,
-          "change_month_mln": -8100.0,
-          "index_month": 0.463576,
-          "change_year_mln": null,
-          "index_year": null,
-          "per_capita": 2237.964705
+          "change_vs_prev_month_mln": -8100.0,
+          "growth_vs_prev_month": 0.463576,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": 2237.964705
+        },
+        {
+          "year": "2026",
+          "month": "Ноябрь",
+          "value_mln": null,
+          "change_vs_prev_month_mln": null,
+          "growth_vs_prev_month": null,
+          "change_vs_year_ago_mln": null,
+          "growth_vs_year_ago": null,
+          "debt_rub_per_person": null,
+          "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)"
         }
       ]
     }
@@ -624,11 +781,34 @@
     "report_uuid": "1d01acf7-ca73-4eb4-89e9-95cfd0a8d340",
     "report_version": "18.11.2026 08.49.37.801",
     "latest_period": "2026-10-01T00:00:00.000Z",
-    "samara_oktmo_used": [
-      "36000000",
-      "46000000"
-    ],
-    "how_to_read": "samara_last_12_months — Самарская область: план/факт/процент исполнения и места в ПФО и РФ по доходам, расходам, дефициту за каждый из 12 месяцев. comparison_tables_latest_month — подробные таблицы текущего месяца: колонки samara_* это Самара, other_* — выбранный для сравнения субъект (по умолчанию сайта gridParamTerritory=22000000). debt_comparison_latest — госдолг Самары vs выбранной территории.",
+    "budget_level": {
+      "code": "1",
+      "name": "Консолидированный бюджет субъекта РФ"
+    },
+    "plan_or_fact": {
+      "code": "1",
+      "name": "Исполнение"
+    },
+    "samara": {
+      "oktmo": "36000000",
+      "parent_oktmo": "4",
+      "name": "Самарская область",
+      "level": "2"
+    },
+    "comparison_peer": {
+      "oktmo": "22000000",
+      "parent_oktmo": "4",
+      "name": "Нижегородская область",
+      "level": "2"
+    },
+    "debt_comparison_peer": {
+      "oktmo": "46000000",
+      "parent_oktmo": "8",
+      "name": "Московская область",
+      "level": "2"
+    },
+    "oktmo_note": "Самарская область в этом отчёте = 36000000. 22000000 = Нижегородская область (таблицы other_*). 46000000 = Московская область (блок долга), это не Самара.",
+    "how_to_read": "samara_last_12_months — только Самарская область (OKTMO 36000000). comparison_tables_latest_month: samara_* — Самара, other_* — Нижегородская область (OKTMO 22000000). debt_comparison_latest: samara_value — Самара, peer_value — Московская область (OKTMO 46000000).",
     "samara_last_12_months": {
       "incomes": [
         {
@@ -1620,46 +1800,36 @@
     "debt_comparison_latest": [
       {
         "name": "Объем государственного долга субъекта, млн руб. ",
-        "samara": null,
-        "empty_samara": null,
-        "territory": null,
-        "empty_territory": null,
+        "samara_value": null,
+        "peer_value": null,
         "count_sub": null,
         "count_territory_fo": null
       },
       {
         "name": "Налоговые и неналоговые доходы, млн руб. ",
-        "samara": 296013.75542838,
-        "empty_samara": null,
-        "territory": 1140464.937,
-        "empty_territory": null,
+        "samara_value": 296013.75542838,
+        "peer_value": 1140464.937,
         "count_sub": null,
         "count_territory_fo": null
       },
       {
         "name": "Уровень долговой нагрузки ",
-        "samara": null,
-        "empty_samara": null,
-        "territory": null,
-        "empty_territory": null,
+        "samara_value": null,
+        "peer_value": null,
         "count_sub": null,
         "count_territory_fo": null
       },
       {
         "name": "Ранг по уровню долговой нагрузки по ФО ",
-        "samara": 1.0,
-        "empty_samara": null,
-        "territory": 1.0,
-        "empty_territory": null,
+        "samara_value": 1.0,
+        "peer_value": 1.0,
         "count_sub": null,
         "count_territory_fo": 0.0
       },
       {
         "name": "Ранг по уровню долговой нагрузки по РФ ",
-        "samara": 1.0,
-        "empty_samara": null,
-        "territory": 1.0,
-        "empty_territory": null,
+        "samara_value": 1.0,
+        "peer_value": 1.0,
         "count_sub": 0.0,
         "count_territory_fo": null
       }
