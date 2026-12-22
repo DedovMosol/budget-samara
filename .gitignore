@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 out/
+_dicts.json
+_gh.json
+_check.txt

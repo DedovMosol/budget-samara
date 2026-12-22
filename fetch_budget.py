@@ -47,9 +47,14 @@ PAGES = {
     },
 }
 
-# Самарская область в разных справочниках FK
-SAMARA_OKTMO = {"36000000", "46000000"}
+# В справочнике FK Самара = 36000000. 46000000 — это Московская область, не Самара.
+SAMARA_OKTMO = {"36000000"}
 SAMARA_NAME_HINT = "самар"
+
+COMPARE_GRID_OKTMO = "22000000"  # дефолт сайта для таблиц сравнение
+COMPARE_DEBT_OKTMO = "46000000"  # дефолт сайта для блока долга (Московская область)
+BUDGET_LEVEL_CODE = "1"  # консолидированный бюджет субъекта
+PLANFACT_CODE = "1"  # исполнение
 
 INDICATOR_NAMES = {
     0: "Итого (весь госдолг)",
@@ -58,25 +63,34 @@ INDICATOR_NAMES = {
     3: "Ценные бумаги",
     4: "Банковские кредиты",
 }
+CHART_VALUE_BY_INDICATOR = {
+    1: "budget_credits_mln",
+    2: "gos_warranty_mln",
+    3: "securities_mln",
+    4: "bank_credits_mln",
+}
 
+# Krista chart2024Data: year, budcredits, goswarranty, securities, orgcredits, total, total_hint
+# total = итог выбранного периода (одно число на все строки, плашка «Итого»).
+# total_hint = итог ЭТОЙ строки/месяца.
 CHART2024_COLS = [
     "period_label",
     "budget_credits_mln",
     "gos_warranty_mln",
     "securities_mln",
     "bank_credits_mln",
-    "population_hint",
-    "total_mln",
+    "selected_period_total_mln",
+    "month_total_mln",
 ]
 GRID2024_COLS = [
     "year",
     "month",
     "value_mln",
-    "change_month_mln",
-    "index_month",
-    "change_year_mln",
-    "index_year",
-    "per_capita",
+    "change_vs_prev_month_mln",
+    "growth_vs_prev_month",
+    "change_vs_year_ago_mln",
+    "growth_vs_year_ago",
+    "debt_rub_per_person",
 ]
 
 MONTHS_RU = {
@@ -182,6 +196,33 @@ def last_n_months(rows: list[dict], n: int = 12) -> list[dict]:
     return ordered[-n:]
 
 
+def period_from_label(label: str) -> str:
+    parts = str(label or "").split()
+    if len(parts) >= 2:
+        return month_key_from_label(parts[0], parts[1])
+    return ""
+
+
+def fill_indicator_from_chart(chart12: list[dict], field: str) -> list[dict]:
+    out = []
+    for row in chart12:
+        label = str(row.get("period_label") or "")
+        parts = label.split()
+        year, month = (parts[0], parts[1]) if len(parts) >= 2 else (None, None)
+        out.append({
+            "year": year,
+            "month": month,
+            "value_mln": row.get(field),
+            "change_vs_prev_month_mln": None,
+            "growth_vs_prev_month": None,
+            "change_vs_year_ago_mln": None,
+            "growth_vs_year_ago": None,
+            "debt_rub_per_person": None,
+            "source": "chart2024Data (грид по показателю пустой или короче 12 месяцев)",
+        })
+    return out
+
+
 def collect_debt(ident: dict) -> dict:
     uuid, ver = ident["uuid"], ident["version"]
     periods = fetch_ds(uuid, ver, "ds_SMR_FO_0045_Month_MDX_Periods")
@@ -195,16 +236,26 @@ def collect_debt(ident: dict) -> dict:
 
     by_indicator = {}
     for code, name in INDICATOR_NAMES.items():
-        grid = rows_to_dicts(
-            fetch_ds(
-                uuid,
-                ver,
-                "grid2024Data",
-                {"paramPeriod": latest, "paramGosDolgIndicator": str(code)},
+        grid = last_n_months(
+            rows_to_dicts(
+                fetch_ds(
+                    uuid, ver, "grid2024Data",
+                    {"paramPeriod": latest, "paramGosDolgIndicator": str(code)},
+                ),
+                GRID2024_COLS,
             ),
-            GRID2024_COLS,
+            12,
         )
-        by_indicator[name] = last_n_months(grid, 12)
+        if len(grid) < 12 and code in CHART_VALUE_BY_INDICATOR:
+            filled = fill_indicator_from_chart(chart12, CHART_VALUE_BY_INDICATOR[code])
+            by_ym = {(r.get("year"), r.get("month")): r for r in grid}
+            merged = []
+            for c in filled:
+                g = by_ym.get((c["year"], c["month"]))
+                merged.append(g if g else c)
+            by_indicator[name] = merged
+        else:
+            by_indicator[name] = grid
 
     latest_chart = chart12[-1] if chart12 else {}
     return {
@@ -212,18 +263,26 @@ def collect_debt(ident: dict) -> dict:
         "report_uuid": uuid,
         "report_version": ver,
         "latest_period": latest,
-        "units": "млн руб., если не указано иное; per_capita — руб. на человека",
+        "units": {
+            "money": "млн руб.",
+            "debt_rub_per_person": "руб. на жителя",
+            "growth_*": "коэффициент: 1.0 = без изменений, 1.29 = +29%",
+        },
+        "do_not_use_as_population": [
+            "selected_period_total_mln",
+            "month_total_mln",
+        ],
         "how_to_read": (
-            "structure_last_12_months — структура госдолга по месяцам "
-            "(бюджетные кредиты, гарантии, ценные бумаги, банковские кредиты, итог). "
-            "dynamics_by_indicator — та же история отдельно по каждому показателю: "
-            "значение, изменение к прошлому месяцу/году, индексы, на душу населения. "
-            "Актуальный месяц = latest_period (обычно последний закрытый месяц)."
+            "structure_last_12_months.month_total_mln — госдолг за этот месяц. "
+            "selected_period_total_mln — не население и не ряд: это итог latest_period, "
+            "скопированный во все строки (плашка «Итого» на графике сайта). "
+            "На душу населения только debt_rub_per_person из dynamics_by_indicator. "
+            "null по гарантиям/кредитам значит в источнике нет значения, не ошибка съёма."
         ),
         "structure_last_12_months": chart12,
         "latest_totals_mln": {
             "period": latest_chart.get("period_label"),
-            "total": latest_chart.get("total_mln"),
+            "total": latest_chart.get("month_total_mln"),
             "budget_credits": latest_chart.get("budget_credits_mln"),
             "gos_warranty": latest_chart.get("gos_warranty_mln"),
             "securities": latest_chart.get("securities_mln"),
@@ -231,6 +290,19 @@ def collect_debt(ident: dict) -> dict:
         },
         "dynamics_by_indicator": by_indicator,
     }
+
+
+def territory_index(rows: list) -> dict[str, dict]:
+    idx = {}
+    for r in rows:
+        oktmo = str(r[0])
+        idx[oktmo] = {
+            "oktmo": oktmo,
+            "parent_oktmo": r[1],
+            "name": r[2],
+            "level": r[3],
+        }
+    return idx
 
 
 def is_samara_row(row: list) -> bool:
@@ -284,10 +356,15 @@ def collect_compare(ident: dict) -> dict:
             item["period"] = period
             series[key].append(item)
 
+    terr = territory_index(fetch_ds(uuid, ver, "SMR_FK_01_001_filterTerritories"))
+    samara = terr.get("36000000") or {"oktmo": "36000000", "name": "Самарская область"}
+    peer = terr.get(COMPARE_GRID_OKTMO) or {"oktmo": COMPARE_GRID_OKTMO, "name": None}
+    debt_peer = terr.get(COMPARE_DEBT_OKTMO) or {"oktmo": COMPARE_DEBT_OKTMO, "name": None}
+
     grid_params = {
-        "SMR_FK_01_001_gridParamTerritory": "22000000",
-        "SMR_FK_01_001_paramPlanFact": "1",
-        "FK_paramHierarchicBudget": "1",
+        "SMR_FK_01_001_gridParamTerritory": COMPARE_GRID_OKTMO,
+        "SMR_FK_01_001_paramPlanFact": PLANFACT_CODE,
+        "FK_paramHierarchicBudget": BUDGET_LEVEL_CODE,
         "paramPeriod": latest,
     }
     grid_cols = [
@@ -308,27 +385,41 @@ def collect_compare(ident: dict) -> dict:
             uuid, ver, "SMR_FK_01_001_debtGridData",
             {
                 "SMR_FK_01_001_paramStateOrMunDebt": "1",
-                "SMR_FK_01_001_debtParamTerritory": "46000000",
+                "SMR_FK_01_001_debtParamTerritory": COMPARE_DEBT_OKTMO,
                 "paramPeriod": latest,
             },
         ),
-        ["name", "samara", "empty_samara", "territory", "empty_territory",
+        ["name", "samara_value", "_spacer_samara", "peer_value", "_spacer_peer",
          "count_sub", "count_territory_fo"],
     )
+    for row in debt_grid:
+        row.pop("_spacer_samara", None)
+        row.pop("_spacer_peer", None)
 
     return {
         "source_page": PAGES["sravnenie_subjektov"]["url"],
         "report_uuid": uuid,
         "report_version": ver,
         "latest_period": latest,
-        "samara_oktmo_used": sorted(SAMARA_OKTMO),
+        "budget_level": {
+            "code": BUDGET_LEVEL_CODE,
+            "name": "Консолидированный бюджет субъекта РФ",
+        },
+        "plan_or_fact": {"code": PLANFACT_CODE, "name": "Исполнение"},
+        "samara": samara,
+        "comparison_peer": peer,
+        "debt_comparison_peer": debt_peer,
+        "oktmo_note": (
+            "Самарская область в этом отчёте = 36000000. "
+            "22000000 = Нижегородская область (таблицы other_*). "
+            "46000000 = Московская область (блок долга), это не Самара."
+        ),
         "how_to_read": (
-            "samara_last_12_months — Самарская область: план/факт/процент исполнения "
-            "и места в ПФО и РФ по доходам, расходам, дефициту за каждый из 12 месяцев. "
-            "comparison_tables_latest_month — подробные таблицы текущего месяца: "
-            "колонки samara_* это Самара, other_* — выбранный для сравнения субъект "
-            "(по умолчанию сайта gridParamTerritory=22000000). "
-            "debt_comparison_latest — госдолг Самары vs выбранной территории."
+            "samara_last_12_months — только Самарская область (OKTMO 36000000). "
+            "comparison_tables_latest_month: samara_* — Самара, other_* — "
+            f"{peer.get('name')} (OKTMO {peer.get('oktmo')}). "
+            "debt_comparison_latest: samara_value — Самара, peer_value — "
+            f"{debt_peer.get('name')} (OKTMO {debt_peer.get('oktmo')})."
         ),
         "samara_last_12_months": series,
         "comparison_tables_latest_month": grids,
@@ -340,18 +431,23 @@ def build_payload() -> dict:
     debt_id = discover_report(PAGES["gosudarstvennyj_dolg"]["url"])
     cmp_id = discover_report(PAGES["sravnenie_subjektov"]["url"])
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_site": BASE,
+        "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
         "audience": "Gigacowork / Gigachat: только GET к этому JSON, JS-страницы сайта пустые.",
         "glossary": {
             "mln": "миллионы рублей",
+            "month_total_mln": "госдолг в данном месяце",
+            "selected_period_total_mln": "НЕ население: итог latest_period, одно число во всех строках",
+            "debt_rub_per_person": "руб./чел.; население = value_mln * 1e6 / debt_rub_per_person",
             "plan": "плановое назначение",
             "fact": "кассовое исполнение",
             "percent": "факт / план * 100",
-            "rank_fo": "место среди субъектов ПФО (1 = лучший/больший в зависимости от показателя)",
+            "rank_fo": "место среди субъектов ПФО",
             "rank_rf": "место среди субъектов РФ",
-            "index_month": "отношение к предыдущему месяцу (1.0 = без изменений)",
+            "growth_vs_prev_month": "коэффициент к прошлому месяцу (1.0 = без изменений)",
+            "null": "в источнике нет числа, не дыра съёма",
         },
         "gosudarstvennyj_dolg": collect_debt(debt_id),
         "sravnenie_subjektov": collect_compare(cmp_id),
