@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "generated_at_utc": "2026-12-22T17:05:43Z",
+  "schema_version": 4,
+  "generated_at_utc": "2026-12-22T17:14:32Z",
   "source_site": "https://budget.minfin-samara.ru",
   "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
   "audience": "Gigacowork / Gigachat: только GET к этому JSON, JS-страницы сайта пустые.",
@@ -811,7 +811,7 @@
       "level": "2"
     },
     "oktmo_note": "Самарская область в этом отчёте = 36000000. 22000000 = Нижегородская область (таблицы other_*). 46000000 = Московская область (блок долга), это не Самара.",
-    "how_to_read": "samara_last_12_months — Самара (36000000): plan/fact/percent за 12 месяцев. comparison_tables_latest_month — разрез статей на latest_period, суммы samara_curr/other_curr это НАЗНАЧЕНО (план), не факт; other_* = Нижегородская область (22000000); grow_rate в процентах (100 = как год назад). debt_comparison_latest: samara_value — Самара, peer_value — Московская область (46000000). Госдолг и сравнение имеют разный latest_period — это разные витрины сайта.",
+    "how_to_read": "samara_last_12_months — Самара (36000000): plan/fact/percent за 12 месяцев. comparison_tables_latest_month — разрез статей на latest_period, суммы samara_curr/other_curr это НАЗНАЧЕНО (план), не факт; other_* = Нижегородская область (22000000); grow_rate в процентах (100 = как год назад). debt_comparison_latest: samara_value — Самара, peer_value — Московская область (46000000). Если объём долга и нагрузка null, ранги 1 при count_sub=0 НЕ читать как место — куб долга в этой витрине часто пустой (лаг ФК); объём долга брать из gosudarstvennyj_dolg. Госдолг и сравнение имеют разный latest_period — это разные витрины сайта.",
     "samara_last_12_months": {
       "incomes": [
         {
@@ -1800,6 +1800,7 @@
         }
       ]
     },
+    "debt_comparison_note": "Витрина FK часто отдаёт null по объёму долга и нагрузке. Ранг 1.0 при count_sub/count_territory_fo 0 — заглушка, не 1-е место. Живая цифра здесь обычно только налоговые и неналоговые доходы. Госдолг Самары — gosudarstvennyj_dolg.latest_totals_mln.",
     "debt_comparison_latest": [
       {
         "name": "Объем государственного долга субъекта, млн руб. ",
