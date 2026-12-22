@@ -425,10 +425,18 @@ def collect_compare(ident: dict) -> dict:
             f"{peer.get('name')} ({peer.get('oktmo')}); grow_rate в процентах (100 = как год назад). "
             "debt_comparison_latest: samara_value — Самара, peer_value — "
             f"{debt_peer.get('name')} ({debt_peer.get('oktmo')}). "
+            "Если объём долга и нагрузка null, ранги 1 при count_sub=0 НЕ читать как место — "
+            "куб долга в этой витрине часто пустой (лаг ФК); объём долга брать из gosudarstvennyj_dolg. "
             "Госдолг и сравнение имеют разный latest_period — это разные витрины сайта."
         ),
         "samara_last_12_months": series,
         "comparison_tables_latest_month": grids,
+        "debt_comparison_note": (
+            "Витрина FK часто отдаёт null по объёму долга и нагрузке. "
+            "Ранг 1.0 при count_sub/count_territory_fo 0 — заглушка, не 1-е место. "
+            "Живая цифра здесь обычно только налоговые и неналоговые доходы. "
+            "Госдолг Самары — gosudarstvennyj_dolg.latest_totals_mln."
+        ),
         "debt_comparison_latest": debt_grid,
     }
 
@@ -437,7 +445,7 @@ def build_payload() -> dict:
     debt_id = discover_report(PAGES["gosudarstvennyj_dolg"]["url"])
     cmp_id = discover_report(PAGES["sravnenie_subjektov"]["url"])
     return {
-        "schema_version": 3,
+        "schema_version": 4,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_site": BASE,
         "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
