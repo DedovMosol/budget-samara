@@ -54,7 +54,7 @@ SAMARA_NAME_HINT = "самар"
 COMPARE_GRID_OKTMO = "22000000"  # дефолт сайта для таблиц сравнение
 COMPARE_DEBT_OKTMO = "46000000"  # дефолт сайта для блока долга (Московская область)
 BUDGET_LEVEL_CODE = "1"  # консолидированный бюджет субъекта
-PLANFACT_CODE = "1"  # исполнение
+PLANFACT_CODE = "1"  # 1=Назначено (дефолт сайта), 2=Исполнено. Не путать с кассой.
 
 INDICATOR_NAMES = {
     0: "Итого (весь госдолг)",
@@ -405,7 +405,11 @@ def collect_compare(ident: dict) -> dict:
             "code": BUDGET_LEVEL_CODE,
             "name": "Консолидированный бюджет субъекта РФ",
         },
-        "plan_or_fact": {"code": PLANFACT_CODE, "name": "Исполнение"},
+        "plan_or_fact": {
+            "code": PLANFACT_CODE,
+            "name": "Назначено",
+            "note": "Таблицы comparison_tables_latest_month — годовые назначения (план). Кассовое исполнение — поля fact в samara_last_12_months. Код 2 на сайте = Исполнено.",
+        },
         "samara": samara,
         "comparison_peer": peer,
         "debt_comparison_peer": debt_peer,
@@ -415,11 +419,13 @@ def collect_compare(ident: dict) -> dict:
             "46000000 = Московская область (блок долга), это не Самара."
         ),
         "how_to_read": (
-            "samara_last_12_months — только Самарская область (OKTMO 36000000). "
-            "comparison_tables_latest_month: samara_* — Самара, other_* — "
-            f"{peer.get('name')} (OKTMO {peer.get('oktmo')}). "
+            "samara_last_12_months — Самара (36000000): plan/fact/percent за 12 месяцев. "
+            "comparison_tables_latest_month — разрез статей на latest_period, суммы "
+            "samara_curr/other_curr это НАЗНАЧЕНО (план), не факт; other_* = "
+            f"{peer.get('name')} ({peer.get('oktmo')}); grow_rate в процентах (100 = как год назад). "
             "debt_comparison_latest: samara_value — Самара, peer_value — "
-            f"{debt_peer.get('name')} (OKTMO {debt_peer.get('oktmo')})."
+            f"{debt_peer.get('name')} ({debt_peer.get('oktmo')}). "
+            "Госдолг и сравнение имеют разный latest_period — это разные витрины сайта."
         ),
         "samara_last_12_months": series,
         "comparison_tables_latest_month": grids,
@@ -431,7 +437,7 @@ def build_payload() -> dict:
     debt_id = discover_report(PAGES["gosudarstvennyj_dolg"]["url"])
     cmp_id = discover_report(PAGES["sravnenie_subjektov"]["url"])
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_site": BASE,
         "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
@@ -441,9 +447,11 @@ def build_payload() -> dict:
             "month_total_mln": "госдолг в данном месяце",
             "selected_period_total_mln": "НЕ население: итог latest_period, одно число во всех строках",
             "debt_rub_per_person": "руб./чел.; население = value_mln * 1e6 / debt_rub_per_person",
-            "plan": "плановое назначение",
-            "fact": "кассовое исполнение",
+            "plan": "плановое назначение, млн руб. (только samara_last_12_months)",
+            "fact": "кассовое исполнение, млн руб. (только samara_last_12_months)",
             "percent": "факт / план * 100",
+            "samara_curr": "в таблицах сравнения — назначение (план) текущего периода, не касса",
+            "samara_grow_rate": "темп к прошлому году в процентах: 103.6 = +3.6%, не коэффициент 1.036",
             "rank_fo": "место среди субъектов ПФО",
             "rank_rf": "место среди субъектов РФ",
             "growth_vs_prev_month": "коэффициент к прошлому месяцу (1.0 = без изменений)",
