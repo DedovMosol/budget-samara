@@ -1,9 +1,9 @@
-# Пятница 07:00 Europe/Samara = 04:00 UTC
+# Каждый день 07:00 Europe/Samara = 04:00 UTC
 name: weekly-budget-json
 
 on:
   schedule:
-    - cron: "0 4 * * 5"
+    - cron: "0 4 * * *"
   workflow_dispatch:
 
 permissions:
