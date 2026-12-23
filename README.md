@@ -1,18 +1,21 @@
 # JSON «Бюджет для граждан» (Самара)
 
-Каждый день GitHub Actions снимает открытые данные с [budget.minfin-samara.ru](https://budget.minfin-samara.ru) и кладёт `budget-samara.json` в этот репозиторий.
+Каждый день CI снимает открытые данные с [budget.minfin-samara.ru](https://budget.minfin-samara.ru) и кладёт `budget-samara.json`. Компьютер не нужен.
 
-Gigacowork / любой GET:
+Gigacowork / любой GET (постоянные URL, ветка `main`):
 
-https://raw.githubusercontent.com/DedovMosol/budget-samara/main/budget-samara.json
+- GitVerse: https://gitverse.ru/DedovMosol/budget-samara/content/raw/master/budget-samara.json  
+  (если 404 — в репозитории кнопка «Исходник / raw» у файла; копируйте URL с `master` или `main`, не с хешем коммита)
+- GitHub: https://raw.githubusercontent.com/DedovMosol/budget-samara/main/budget-samara.json
 
 Страницы сайта без JS пустые. Цифры берутся GET-ом Krista BI: `/redirect/localhost/Data?...`
 
 ## Расписание
 
-`.github/workflows/weekly.yml` — каждый день 07:00 Самара и ручной **Actions → weekly-budget-json → Run workflow**.
+- GitVerse: `.gitverse/workflows/daily.yml` — каждый день 07:00 Самара, ручной запуск во вкладке CI/CD.
+- GitHub: `.github/workflows/weekly.yml` — то же.
 
-Персональный токен не нужен: пушит встроенный `GITHUB_TOKEN` (Settings → Actions → General → Workflow permissions → Read and write).
+Персональный токен гигачату не нужен. Репозиторий должен быть публичным.
 
 ## Локально
 

@@ -1,0 +1,40 @@
+# GitVerse: workflows can live here or in .github/workflows/
+# Каждый день 07:00 Самара = 04:00 UTC. Раннер GitVerse, компьютер не нужен.
+name: daily-budget-json
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch open budget data
+        run: python fetch_budget.py
+        env:
+          OUTPUT_PATH: budget-samara.json
+
+      - name: Commit if changed
+        run: |
+          git config user.name "gitverse-actions[bot]"
+          git config user.email "gitverse-actions[bot]@users.noreply.gitverse.ru"
+          git add budget-samara.json
+          if git diff --staged --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "budget snapshot $(date -u +%Y-%m-%d)"
+          git push
