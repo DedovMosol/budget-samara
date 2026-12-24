@@ -13,6 +13,8 @@ UUID и version отчёта лежат в HTML (WebReports.ReportContainer.load
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -448,7 +450,7 @@ def build_payload() -> dict:
         "schema_version": 4,
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_site": BASE,
-        "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
+        "refresh": "CI ежедневно ~07:00 Самара; снимок на generated_at_utc, не live API.",
         "audience": "Gigacowork / Gigachat: только GET к этому JSON, JS-страницы сайта пустые.",
         "glossary": {
             "mln": "миллионы рублей",
@@ -556,17 +558,99 @@ def upload_cloudflare(payload: dict) -> str | None:
     return url
 
 
+def _sign_s3_v4(secret: str, date_stamp: str, region: str, service: str, string_to_sign: str) -> str:
+    def _hmac(key: bytes, msg: str) -> bytes:
+        return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).digest()
+
+    k_date = _hmac(("AWS4" + secret).encode("utf-8"), date_stamp)
+    k_region = hmac.new(k_date, region.encode("utf-8"), hashlib.sha256).digest()
+    k_service = hmac.new(k_region, service.encode("utf-8"), hashlib.sha256).digest()
+    k_signing = hmac.new(k_service, b"aws4_request", hashlib.sha256).digest()
+    return hmac.new(k_signing, string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def upload_s3(payload: dict) -> str | None:
+    """S3-совместимое хранилище: Yandex Object Storage, Timeweb, Selectel."""
+    endpoint = os.environ.get("S3_ENDPOINT", "").strip().rstrip("/")
+    bucket = os.environ.get("S3_BUCKET", "").strip()
+    access = os.environ.get("S3_ACCESS_KEY", "").strip()
+    secret = os.environ.get("S3_SECRET_KEY", "").strip()
+    region = os.environ.get("S3_REGION", "ru-central1").strip() or "ru-central1"
+    obj_key = os.environ.get("S3_OBJECT_KEY", "budget-samara.json").strip()
+    public_base = os.environ.get("S3_PUBLIC_URL", "").strip().rstrip("/")
+    if not (endpoint and bucket and access and secret):
+        return None
+
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    host = urllib.parse.urlparse(endpoint).netloc
+    path = f"/{bucket}/{obj_key}"
+    now = datetime.now(timezone.utc)
+    amz_date = now.strftime("%Y%m%dT%H%M%SZ")
+    date_stamp = now.strftime("%Y%m%d")
+    payload_hash = hashlib.sha256(body).hexdigest()
+    content_type = "application/json; charset=utf-8"
+    canonical_headers = (
+        f"content-type:{content_type}\n"
+        f"host:{host}\n"
+        f"x-amz-acl:public-read\n"
+        f"x-amz-content-sha256:{payload_hash}\n"
+        f"x-amz-date:{amz_date}\n"
+    )
+    signed_headers = "content-type;host;x-amz-acl;x-amz-content-sha256;x-amz-date"
+    canonical_request = "\n".join([
+        "PUT",
+        path,
+        "",
+        canonical_headers,
+        signed_headers,
+        payload_hash,
+    ])
+    credential_scope = f"{date_stamp}/{region}/s3/aws4_request"
+    string_to_sign = "\n".join([
+        "AWS4-HMAC-SHA256",
+        amz_date,
+        credential_scope,
+        hashlib.sha256(canonical_request.encode("utf-8")).hexdigest(),
+    ])
+    signature = _sign_s3_v4(secret, date_stamp, region, "s3", string_to_sign)
+    auth = (
+        f"AWS4-HMAC-SHA256 Credential={access}/{credential_scope}, "
+        f"SignedHeaders={signed_headers}, Signature={signature}"
+    )
+    url = endpoint + path
+    headers = {
+        "User-Agent": UA,
+        "Content-Type": content_type,
+        "x-amz-acl": "public-read",
+        "x-amz-content-sha256": payload_hash,
+        "x-amz-date": amz_date,
+        "Authorization": auth,
+    }
+    req = urllib.request.Request(url, data=body, method="PUT", headers=headers)
+    ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=60, context=ctx) as resp:
+            code = resp.status
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"S3 upload HTTP {e.code}: {e.read()[:500]!r}") from e
+    if code >= 400:
+        raise RuntimeError(f"S3 upload HTTP {code}")
+    if public_base:
+        return f"{public_base}/{obj_key}" if not public_base.endswith(obj_key) else public_base
+    return f"{endpoint}/{bucket}/{obj_key}"
+
+
 def main() -> int:
     load_env()
     print("Снимаю отчёты…", flush=True)
     payload = build_payload()
     path = save_local(payload)
     print(f"Локально: {path} ({path.stat().st_size} байт)", flush=True)
-    dest = upload_github(payload) or upload_cloudflare(payload)
+    dest = upload_s3(payload) or upload_github(payload) or upload_cloudflare(payload)
     if dest:
         print(f"Публичный GET для Gigacowork:\n{dest}", flush=True)
     else:
-        print("Заливка не настроена — только локальный файл. См. config.example.env", flush=True)
+        print("Заливка в объектное хранилище не настроена — только git-файл.", flush=True)
     return 0
 
 
