@@ -1,8 +1,8 @@
 {
   "schema_version": 4,
-  "generated_at_utc": "2026-12-24T11:02:05Z",
+  "generated_at_utc": "2026-12-25T11:13:02Z",
   "source_site": "https://budget.minfin-samara.ru",
-  "refresh": "GitHub Actions ежедневно ~07:00 Самара; это снимок на generated_at_utc, не live API.",
+  "refresh": "CI ежедневно ~07:00 Самара; снимок на generated_at_utc, не live API.",
   "audience": "Gigacowork / Gigachat: только GET к этому JSON, JS-страницы сайта пустые.",
   "glossary": {
     "mln": "миллионы рублей",
